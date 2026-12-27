@@ -1,12 +1,14 @@
 (()=>{
 const el=h=>{const d=document.createElement("div");d.innerHTML=h.trim();return d.firstChild};
 const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
-const W=el('<div id="widgets"></div>');document.body.appendChild(W);
+const W=el('<div id="widgets"></div>'),W2=el('<div id="widgets2"></div>');document.body.append(W,W2);
+const wclick=e=>{const g=e.target.closest("[data-go]");if(g){e.preventDefault();openWin("show",g.dataset.go);return}const a=e.target.closest("[data-app]");if(a){e.preventDefault();if(apps[a.dataset.app])apps[a.dataset.app]()}};
+W.addEventListener("click",wclick);W2.addEventListener("click",wclick);
 let timers=[];
 
 function wd(title,html,cls){
  const d=el(`<div class="wd ${cls||""}"><div class="wh"><span>${title}</span><button aria-label="Close">✕</button></div><div class="wb">${html}</div></div>`);
- W.appendChild(d);d.querySelector("button").onclick=()=>d.remove();
+ (/\bw2\b/.test(cls||"")?W2:W).appendChild(d);d.querySelector("button").onclick=()=>d.remove();
  const h=d.querySelector(".wh");
  h.onpointerdown=e=>{if(e.target.tagName==="BUTTON"||innerWidth<=800)return;
   const r=d.getBoundingClientRect();Object.assign(d.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px"});
@@ -20,7 +22,7 @@ const WX=c=>c===0?["Clear","☀️"]:c<=2?["Partly cloudy","⛅"]:c===3?["Overca
 const FACTS=[["10M","yearly engagement (up to) on a creator account"],["2×","Best Athlete, NIT Durgapur (2024-25, 2025-26)"],["2,500+","registrations across 14 events, Literary Circle site"],["~8,000","event participation under my PR lead (+34%)"],["95%+","test coverage on the Zoho Cloud Spend widget"],["700+","tests on Kivora Guard (tested in simulation)"],["15+","brands partnered with on campaigns and ads"],["230+","delegates at NITMUN, which I led as Editor-in-Chief"]];
 
 function build(){
- timers.forEach(clearInterval);timers=[];W.innerHTML="";
+ timers.forEach(clearInterval);timers=[];W.innerHTML="";W2.innerHTML="";
  /* analog clock */
  const ticks=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,s=Math.sin(a),c=Math.cos(a);return `<line x1="${50+s*40}" y1="${50-c*40}" x2="${50+s*45}" y2="${50-c*45}" stroke="#245edb" stroke-width="2"/>`}).join("");
  const ck=wd("Clock",`<svg viewBox="0 0 100 100" width="120" height="120"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#245edb" stroke-width="4"/>${ticks}<line class="hh" x1="50" y1="54" x2="50" y2="28" stroke="#102a6b" stroke-width="4" stroke-linecap="round"/><line class="mm" x1="50" y1="56" x2="50" y2="16" stroke="#102a6b" stroke-width="3" stroke-linecap="round"/><line class="ss" x1="50" y1="60" x2="50" y2="12" stroke="#c00" stroke-width="1.5"/><circle cx="50" cy="50" r="3" fill="#c00"/></svg><div class="cd"></div>`);
@@ -43,10 +45,18 @@ function build(){
  show();timers.push(setInterval(show,4500));
  /* Kunal stats */
  wd("Kunal Stats",[["Focus",80],["Creativity",90],["Fitness",85]].map(([a,b])=>`<div class="ks"><span>${a}</span><span>${b}%</span></div><div class="kb"><i style="width:${b}%"></i></div>`).join(""),"opt");
+ /* second column (very wide screens only) */
+ const fi=FILMS[new Date().getDate()%FILMS.length];
+ wd("Featured Film",`<a href="#" data-go="films" class="wf"><img src="https://img.youtube.com/vi/${fi.id}/hqdefault.jpg" alt="${fi.t}"><span>▶</span></a><b>${fi.t}</b><br><small>Cinematic travel film</small>`,"w2");
+ const ph=wd("Photo Frame",`<a href="#" data-go="athlete" class="wph">${ATHLETE_PHOTOS.map((p,i)=>`<img src="${p.src}" alt="${p.caption||""}" class="${i?"":"on"}">`).join("")}</a><small class="pc"></small>`,"w2");
+ if(ATHLETE_PHOTOS.length>1){let pi=0;const imgs=ph.querySelectorAll("img"),cap=ph.querySelector(".pc");cap.textContent=ATHLETE_PHOTOS[0].caption||"";
+  timers.push(setInterval(()=>{imgs[pi].classList.remove("on");pi=(pi+1)%imgs.length;imgs[pi].classList.add("on");cap.textContent=ATHLETE_PHOTOS[pi].caption||""},4000))}
+ wd("Latest Writing",`<b>${POSTS[0].t}</b><br><small>${POSTS[0].d}</small><p style="margin:6px 0">${POSTS[0].x.split("\n")[0].slice(0,110)}…</p><a href="#" data-go="writing">Read more →</a>`,"w2");
+ wd("Connect",`<a href="${LINKS.linkedin}" target="_blank" rel="noopener">LinkedIn</a> · <a href="${LINKS.github}" target="_blank" rel="noopener">GitHub</a><br><a href="${LINKS.youtube}" target="_blank" rel="noopener">YouTube</a> · <a href="${LINKS.instagram}" target="_blank" rel="noopener">Instagram</a><br><a href="#" data-app="msn">🗨️ Ask Kunal</a>`,"w2");
 }
 
 const KEY="wgx"; // saved only when the visitor toggles widgets themselves, never from a default
-const show=(on,save)=>{W.style.display=on?"":"none";document.body.classList.toggle("wg",on&&innerWidth>=1280);if(save!==false)ls(KEY,on?"1":"0")};
+const show=(on,save)=>{W.style.display=W2.style.display=on?"":"none";document.body.classList.toggle("wg",on&&innerWidth>=1280);if(save!==false)ls(KEY,on?"1":"0")};
 const isOn=()=>W.style.display!=="none";
 build();{const s=ls(KEY);show(s===null?innerWidth>=1280:s==="1",false)}
 addEventListener("resize",()=>{if(ls(KEY)===null)show(innerWidth>=1280,false);else document.body.classList.toggle("wg",isOn()&&innerWidth>=1280)});
