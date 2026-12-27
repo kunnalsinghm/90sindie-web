@@ -45,10 +45,11 @@ function build(){
  wd("Kunal Stats",[["Focus",80],["Creativity",90],["Fitness",85]].map(([a,b])=>`<div class="ks"><span>${a}</span><span>${b}%</span></div><div class="kb"><i style="width:${b}%"></i></div>`).join(""),"opt");
 }
 
-const show=on=>{W.style.display=on?"":"none";document.body.classList.toggle("wg",on&&innerWidth>=1280);ls("wg",on?"1":"0")};
+const KEY="wgx"; // saved only when the visitor toggles widgets themselves, never from a default
+const show=(on,save)=>{W.style.display=on?"":"none";document.body.classList.toggle("wg",on&&innerWidth>=1280);if(save!==false)ls(KEY,on?"1":"0")};
 const isOn=()=>W.style.display!=="none";
-build();{const s=ls("wg");show(s===null?innerWidth>=1280:s==="1")}
-addEventListener("resize",()=>document.body.classList.toggle("wg",isOn()&&innerWidth>=1280));
+build();{const s=ls(KEY);show(s===null?innerWidth>=1280:s==="1",false)}
+addEventListener("resize",()=>{if(ls(KEY)===null)show(innerWidth>=1280,false);else document.body.classList.toggle("wg",isOn()&&innerWidth>=1280)});
 
 /* ---------- Task Manager ---------- */
 app("tm","Windows Task Manager","📈",420,340,v=>{
